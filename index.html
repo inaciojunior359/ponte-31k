@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ponte 31K — Treinamento & Performance</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090D16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            card: '#111827',
+            cardHover: '#161F33',
+            borderSubtle: '#1F2937',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #05080F;
+      color: #F9FAFB;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar for horizontal pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Glassmorphism & Glows */
+    .glass-header {
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glass-nav {
+      background: rgba(11, 16, 27, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .emerald-glow {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+    }
+    .amber-glow {
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.16);
+    }
+    /* Smooth transitions */
+    .tab-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .animate-pulse-slow {
+      animation: pulseRing 2.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex justify-center bg-[#04070D]">
+
+  <!-- Mobile-First App Container -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-[#090D16] relative flex flex-col border-x border-[#1F2937]/70 shadow-2xl pb-24">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 glass-header border-b border-[#1F2937]/80 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            </span>
+            <h1 class="text-base font-extrabold tracking-tight text-white">Ponte para os 31 km</h1>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1.5">
+            <span class="text-cyan-400 font-semibold">10K Sub-50: 10/04</span>
+            <span>•</span>
+            <span class="text-emerald-400 font-semibold">31K Niver: 21/05/27</span>
+          </p>
+        </div>
+
+        <!-- Quick Rest Timer Trigger & Active 5K Badge -->
+        <div class="flex items-center gap-2">
+          <button onclick="openRestTimerModal()" id="headerTimerBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#111827] border border-[#1F2937] hover:border-amber-500/50 text-amber-400 text-xs font-bold transition active:scale-95">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+            <span id="headerTimerText">Descanso</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Area -->
+    <main id="mainContent" class="flex-1 px-4 pt-3 space-y-4">
+      <!-- Content injected dynamically via JS -->
+    </main>
+
+    <!-- Floating Rest Timer Pill (visible when timer is running) -->
+    <div id="floatingTimerBar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[92%] max-w-[410px] z-40 bg-[#111827]/95 backdrop-blur-xl border border-amber-500/50 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between amber-glow">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 animate-pulse">
+          <i data-lucide="hourglass" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-amber-400/90 font-bold">Intervalo de Descanso</p>
+          <p id="floatingTimerCountdown" class="text-lg font-black text-white tabular-nums leading-tight">01:30</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="adjustTimer(15)" class="px-2.5 py-1.5 rounded-xl bg-gray-800 text-xs font-bold text-gray-200 hover:bg-gray-700 active:scale-95">+15s</button>
+        <button onclick="stopTimer()" class="p-2 rounded-xl bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 active:scale-95" title="Parar timer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 glass-nav border-t border-[#1F2937] px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('plano')" data-tab="plano" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-emerald-400 bg-emerald-500/10">
+          <i data-lucide="calendar-check-2" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-bold">Hoje / Plano</span>
+        </button>
+        <button onclick="switchTab('treinos')" data-tab="treinos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-gray-400 hover:text-gray-200">
+          <i data-lucide="dumbbell" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Treinos & Vídeos</span>
+        </button>
+        <button onclick="switchTab('ritmos')" data-tab="ritmos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-gray-400 hover:text-gray-200">
+          <i data-lucide="gauge" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Ritmos & Regras</span>
+        </button>
+        <button onclick="switchTab('progresso')" data-tab="progresso" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-gray-400 hover:text-gray-200">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[10px] font-semibold">Progresso</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Exercise Video & Biomechanics Modal -->
+    <div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-[#111827] border-t sm:border border-[#1F2937] rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-fadeIn">
+        <div class="sticky top-0 z-10 bg-[#111827]/95 backdrop-blur-md px-5 py-4 border-b border-[#1F2937] flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span id="modalWorkoutBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold border border-amber-500/30">A1</span>
+            <h3 id="modalExTitle" class="text-base font-extrabold text-white leading-tight">Supino reto</h3>
+          </div>
+          <button onclick="closeVideoModal()" class="p-2 rounded-xl bg-gray-800/80 text-gray-400 hover:text-white active:scale-95">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Mode Switcher: Interactive Guide vs YouTube Video -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#090D16] border border-[#1F2937]">
+            <button id="btnModeAnim" onclick="setVideoModalMode('anim')" class="py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition">
+              Guia Animado & Dicas
+            </button>
+            <button id="btnModeYt" onclick="setVideoModalMode('yt')" class="py-2 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center justify-center gap-1.5">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-rose-500"></i>
+              Player YouTube
+            </button>
+          </div>
+
+          <!-- Interactive Biomechanical SVG Animation Stage -->
+          <div id="animStageContainer" class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-4 flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="w-full flex items-center justify-between text-[11px] text-gray-400 mb-2">
+              <span id="modalMuscleFocus" class="font-semibold text-cyan-400">Foco: Peitoral Maior, Deltóide Anterior</span>
+              <span id="modalSeriesTag" class="font-bold text-amber-400">4 × 6–8</span>
+            </div>
+            <div id="svgAnimationBox" class="w-full h-48 flex items-center justify-center">
+              <!-- Dynamic SVG Biomechanical Animation -->
+            </div>
+            <p class="text-[11px] text-gray-400 mt-2 text-center italic" id="modalCoachObs">Observação da planilha</p>
+          </div>
+
+          <!-- YouTube Embedded Search Player -->
+          <div id="ytStageContainer" class="hidden rounded-2xl bg-[#090D16] border border-[#1F2937] overflow-hidden">
+            <div class="aspect-video w-full bg-black relative">
+              <iframe id="ytIframe" class="w-full h-full" src="" title="Demonstração do Exercício" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="p-3 bg-[#0D1320] flex items-center justify-between gap-2">
+              <span class="text-[11px] text-gray-400">Não carregou no navegador?</span>
+              <a id="ytDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Abrir no App YouTube
+              </a>
+            </div>
+          </div>
+
+          <!-- Direct YouTube Launcher CTA (Always accessible) -->
+          <a id="ytBannerBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-rose-500/15 to-amber-500/15 border border-rose-500/30 hover:border-rose-500/60 transition group">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-400 group-hover:scale-105 transition">
+                <i data-lucide="youtube" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-white">Assistir Execução Real no YouTube</p>
+                <p id="ytSearchQueryText" class="text-[11px] text-gray-400 truncate max-w-[210px]">Como fazer supino reto execução correta</p>
+              </div>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i>
+          </a>
+
+          <!-- Step-by-Step Execution Cues -->
+          <div class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-4 space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              Pontos-Chave de Execução & Segurança
+            </h4>
+            <ul id="modalCuesList" class="space-y-2 text-xs text-gray-300 leading-relaxed">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rest Timer Selector Modal -->
+    <div id="timerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#111827] border border-[#1F2937] rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="timer" class="w-5 h-5 text-amber-400"></i>
+            <h3 class="text-base font-extrabold text-white">Cronômetro de Descanso</h3>
+          </div>
+          <button onclick="closeRestTimerModal()" class="p-1.5 rounded-xl bg-gray-800 text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-xs text-gray-400">Escolha o intervalo entre séries para receber alerta sonoro e visual:</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="startTimer(45)" class="p-3.5 rounded-2xl bg-[#090D16] border border-[#1F2937] hover:border-amber-500/50 text-left transition active:scale-95">
+            <p class="text-lg font-black text-white">45s</p>
+            <p class="text-[11px] text-gray-400">Core / Abdômen</p>
+          </button>
+          <button onclick="startTimer(60)" class="p-3.5 rounded-2xl bg-[#090D16] border border-[#1F2937] hover:border-amber-500/50 text-left transition active:scale-95">
+            <p class="text-lg font-black text-amber-400">1:00</p>
+            <p class="text-[11px] text-gray-400">Isoladores / Volume</p>
+          </button>
+          <button onclick="startTimer(90)" class="p-3.5 rounded-2xl bg-[#090D16] border border-[#1F2937] hover:border-amber-500/50 text-left transition active:scale-95">
+            <p class="text-lg font-black text-amber-400">1:30</p>
+            <p class="text-[11px] text-gray-400">Hipertrofia Padrão</p>
+          </button>
+          <button onclick="startTimer(150)" class="p-3.5 rounded-2xl bg-[#090D16] border border-[#1F2937] hover:border-amber-500/50 text-left transition active:scale-95">
+            <p class="text-lg font-black text-emerald-400">2:30</p>
+            <p class="text-[11px] text-gray-400">Compostos Pesados</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-gray-950 font-bold text-xs shadow-xl flex items-center gap-2 transition-all">
+      <i data-lucide="check-circle" class="w-4 h-4"></i>
+      <span id="toastMessage">Salvo com sucesso!</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VERBATIM DATASET FROM "Ponte para os 31 km – Aniversário.xlsx"
+    // =========================================================================
+
+    const PLANO_DIARIO = [
+      { data: "2026-12-15", dia: "Terça", semana: "Entrada", musc: "A1", corrida: "Intervalado: 6 × 400 m (rec. 2 min trote)", km: 6.5, bloco: "Entrada" },
+      { data: "2026-12-16", dia: "Quarta", semana: "Entrada", musc: "B1", corrida: "Descanso (opcional: 4 km muito leve)", km: 0.0, bloco: "Entrada" },
+      { data: "2026-12-17", dia: "Quinta", semana: "Entrada", musc: "C1 (cargas moderadas; observar joelho)", corrida: "Contínuo 6 km em ritmo limiar", km: 6.0, bloco: "Entrada" },
+      { data: "2026-12-18", dia: "Sexta", semana: "Entrada", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "Entrada" },
+      { data: "2026-12-19", dia: "Sábado", semana: "Entrada", musc: "C2 (30 min após o longão)", corrida: "Longão 12 km em ritmo leve", km: 12.0, bloco: "Entrada" },
+      { data: "2026-12-20", dia: "Domingo", semana: "Entrada", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "Entrada" },
+      { data: "2026-12-21", dia: "Segunda", semana: "Entrada", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "Entrada" },
+      { data: "2026-12-22", dia: "Terça", semana: "S1", musc: "A1", corrida: "Intervalado: 6 × 400 m (rec. 2 min trote)", km: 7.0, bloco: "1 – Base" },
+      { data: "2026-12-23", dia: "Quarta", semana: "S1", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "1 – Base" },
+      { data: "2026-12-24", dia: "Quinta", semana: "S1", musc: "C1", corrida: "Contínuo 7 km em ritmo limiar", km: 7.0, bloco: "1 – Base" },
+      { data: "2026-12-25", dia: "Sexta", semana: "S1", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2026-12-26", dia: "Sábado", semana: "S1", musc: "C2 (30 min após o longão)", corrida: "Longão 14 km em ritmo leve", km: 14.0, bloco: "1 – Base" },
+      { data: "2026-12-27", dia: "Domingo", semana: "S1", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2026-12-28", dia: "Segunda", semana: "S1", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2026-12-29", dia: "Terça", semana: "S2", musc: "A1", corrida: "Intervalado: 8 × 400 m (rec. 2 min trote)", km: 8.0, bloco: "1 – Base" },
+      { data: "2026-12-30", dia: "Quarta", semana: "S2", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "1 – Base" },
+      { data: "2026-12-31", dia: "Quinta", semana: "S2", musc: "C1", corrida: "Contínuo 8 km em ritmo limiar", km: 8.0, bloco: "1 – Base" },
+      { data: "2027-01-01", dia: "Sexta", semana: "S2", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-02", dia: "Sábado", semana: "S2", musc: "C2 (30 min após o longão)", corrida: "Longão 15 km em ritmo leve", km: 15.0, bloco: "1 – Base" },
+      { data: "2027-01-03", dia: "Domingo", semana: "S2", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-04", dia: "Segunda", semana: "S2", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-05", dia: "Terça", semana: "S3", musc: "A1", corrida: "Intervalado: 5 × 800 m (rec. 2:30 min trote)", km: 8.5, bloco: "1 – Base" },
+      { data: "2027-01-06", dia: "Quarta", semana: "S3", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-07", dia: "Quinta", semana: "S3", musc: "C1", corrida: "Contínuo 9 km (7 km leve + 2 km no ritmo de 10 km)", km: 9.0, bloco: "1 – Base" },
+      { data: "2027-01-08", dia: "Sexta", semana: "S3", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-09", dia: "Sábado", semana: "S3", musc: "C2 (30 min após o longão)", corrida: "Longão 16 km em ritmo leve", km: 16.0, bloco: "1 – Base" },
+      { data: "2027-01-10", dia: "Domingo", semana: "S3", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-11", dia: "Segunda", semana: "S3", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-12", dia: "Terça", semana: "S4", musc: "A1 (−2 séries/exercício)", corrida: "Leve 6 km com 4 acelerações de 20 s no final", km: 6.0, bloco: "1 – Base" },
+      { data: "2027-01-13", dia: "Quarta", semana: "S4", musc: "B1 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-14", dia: "Quinta", semana: "S4", musc: "C1 (−2 séries/exercício)", corrida: "TESTE DE 5 km (aquecer 1,5 km + 5 km forte + desaquecer 1 km)", km: 7.5, bloco: "1 – Base" },
+      { data: "2027-01-15", dia: "Sexta", semana: "S4", musc: "A2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-16", dia: "Sábado", semana: "S4", musc: "C2", corrida: "Longão regenerativo 10 km em ritmo leve", km: 10.0, bloco: "1 – Base" },
+      { data: "2027-01-17", dia: "Domingo", semana: "S4", musc: "B2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-18", dia: "Segunda", semana: "S4", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "1 – Base" },
+      { data: "2027-01-19", dia: "Terça", semana: "S5", musc: "A1", corrida: "Intervalado: 6 × 800 m (rec. 2:30 min trote)", km: 9.5, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-20", dia: "Quarta", semana: "S5", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-21", dia: "Quinta", semana: "S5", musc: "C1", corrida: "Contínuo 9 km em ritmo limiar", km: 9.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-22", dia: "Sexta", semana: "S5", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-23", dia: "Sábado", semana: "S5", musc: "C2 (30 min após o longão)", corrida: "Longão 18 km em ritmo leve", km: 18.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-24", dia: "Domingo", semana: "S5", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-25", dia: "Segunda", semana: "S5", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-26", dia: "Terça", semana: "S6", musc: "A1", corrida: "Intervalado: 5 × 1.000 m (rec. 2:30 min trote)", km: 9.5, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-27", dia: "Quarta", semana: "S6", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-28", dia: "Quinta", semana: "S6", musc: "C1", corrida: "Progressivo 10 km (6 km leve + 4 km no ritmo de 10 km)", km: 10.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-29", dia: "Sexta", semana: "S6", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-30", dia: "Sábado", semana: "S6", musc: "C2 (30 min após o longão)", corrida: "Longão 19 km em ritmo leve", km: 19.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-01-31", dia: "Domingo", semana: "S6", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-01", dia: "Segunda", semana: "S6", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-02", dia: "Terça", semana: "S7", musc: "A1", corrida: "Intervalado: 6 × 1.000 m (rec. 2:30 min trote)", km: 10.5, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-03", dia: "Quarta", semana: "S7", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-04", dia: "Quinta", semana: "S7", musc: "C1", corrida: "Contínuo 10 km em ritmo limiar", km: 10.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-05", dia: "Sexta", semana: "S7", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-06", dia: "Sábado", semana: "S7", musc: "C2 (30 min após o longão)", corrida: "Longão 20 km em ritmo leve", km: 20.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-07", dia: "Domingo", semana: "S7", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-08", dia: "Segunda", semana: "S7", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-09", dia: "Terça", semana: "S8", musc: "A1 (−2 séries/exercício)", corrida: "Leve 6 km com 4 acelerações de 20 s no final", km: 6.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-10", dia: "Quarta", semana: "S8", musc: "B1 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-11", dia: "Quinta", semana: "S8", musc: "C1 (−2 séries/exercício)", corrida: "TESTE DE 5 km (comparar com o teste da S4)", km: 7.5, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-12", dia: "Sexta", semana: "S8", musc: "A2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-13", dia: "Sábado", semana: "S8", musc: "C2", corrida: "Longão regenerativo 12 km em ritmo leve", km: 12.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-14", dia: "Domingo", semana: "S8", musc: "B2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-15", dia: "Segunda", semana: "S8", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "2 – Desenvolvimento" },
+      { data: "2027-02-16", dia: "Terça", semana: "S9", musc: "A1", corrida: "Intervalado: 4 × 1.500 m no ritmo de 10 km (rec. 3 min trote)", km: 10.5, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-17", dia: "Quarta", semana: "S9", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-18", dia: "Quinta", semana: "S9", musc: "C1", corrida: "Progressivo 11 km (6 km leve + 5 km no ritmo de 10 km)", km: 11.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-19", dia: "Sexta", semana: "S9", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-20", dia: "Sábado", semana: "S9", musc: "C2 (30 min após o longão)", corrida: "Longão 21 km em ritmo leve", km: 21.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-21", dia: "Domingo", semana: "S9", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-22", dia: "Segunda", semana: "S9", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-23", dia: "Terça", semana: "S10", musc: "A1", corrida: "Intervalado: 3 × 2.000 m no ritmo de 10 km (rec. 3 min trote)", km: 10.5, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-24", dia: "Quarta", semana: "S10", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-25", dia: "Quinta", semana: "S10", musc: "C1", corrida: "Contínuo 10 km em ritmo limiar", km: 10.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-26", dia: "Sexta", semana: "S10", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-27", dia: "Sábado", semana: "S10", musc: "C2 (30 min após o longão)", corrida: "Longão 22 km em ritmo leve", km: 22.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-02-28", dia: "Domingo", semana: "S10", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-01", dia: "Segunda", semana: "S10", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-02", dia: "Terça", semana: "S11", musc: "A1", corrida: "Intervalado misto: 2 × 2.000 m + 2 × 1.000 m no ritmo de 10 km (rec. 2:30)", km: 10.5, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-03", dia: "Quarta", semana: "S11", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-04", dia: "Quinta", semana: "S11", musc: "C1", corrida: "Progressivo 12 km (6 km leve + 6 km no ritmo de 10 km)", km: 12.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-05", dia: "Sexta", semana: "S11", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-06", dia: "Sábado", semana: "S11", musc: "C2 (30 min após o longão)", corrida: "Longão 23 km em ritmo leve", km: 23.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-07", dia: "Domingo", semana: "S11", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-08", dia: "Segunda", semana: "S11", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-09", dia: "Terça", semana: "S12", musc: "A1 (−2 séries/exercício)", corrida: "Leve 6 km com 4 acelerações de 20 s no final", km: 6.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-10", dia: "Quarta", semana: "S12", musc: "B1 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-11", dia: "Quinta", semana: "S12", musc: "C1 (−2 séries/exercício)", corrida: "Fartlek leve 7 km (1 min rápido / 2 min leve × 6)", km: 7.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-12", dia: "Sexta", semana: "S12", musc: "A2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-13", dia: "Sábado", semana: "S12", musc: "C2", corrida: "Longão regenerativo 14 km em ritmo leve", km: 14.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-14", dia: "Domingo", semana: "S12", musc: "B2 (−2 séries/exercício)", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-15", dia: "Segunda", semana: "S12", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "3 – Específico 10 km" },
+      { data: "2027-03-16", dia: "Terça", semana: "S13", musc: "A1", corrida: "Intervalado: 5 × 1.000 m no ritmo de 10 km (rec. 2 min trote)", km: 9.5, bloco: "4 – Pico e prova" },
+      { data: "2027-03-17", dia: "Quarta", semana: "S13", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-18", dia: "Quinta", semana: "S13", musc: "C1", corrida: "Simulado de ritmo: 3 km leve + 7 km no ritmo de 10 km + 1 km leve", km: 11.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-19", dia: "Sexta", semana: "S13", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-20", dia: "Sábado", semana: "S13", musc: "C2 (30 min após o longão)", corrida: "Longão 24 km em ritmo leve (maior longão antes da prova)", km: 24.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-21", dia: "Domingo", semana: "S13", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-22", dia: "Segunda", semana: "S13", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-23", dia: "Terça", semana: "S14", musc: "A1", corrida: "Intervalado: 4 × 1.000 m no ritmo de 10 km (rec. 2 min trote)", km: 8.5, bloco: "4 – Pico e prova" },
+      { data: "2027-03-24", dia: "Quarta", semana: "S14", musc: "B1", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-25", dia: "Quinta", semana: "S14", musc: "C1", corrida: "Contínuo 8 km (4 km leve + 4 km no ritmo de 10 km)", km: 8.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-26", dia: "Sexta", semana: "S14", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-27", dia: "Sábado", semana: "S14", musc: "C2", corrida: "Longão reduzido 16 km em ritmo leve", km: 16.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-28", dia: "Domingo", semana: "S14", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-29", dia: "Segunda", semana: "S14", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-30", dia: "Terça", semana: "S15", musc: "A1 (manter carga, −1 série)", corrida: "Afinamento: 4 × 600 m no ritmo de 10 km (rec. 2 min trote)", km: 7.0, bloco: "4 – Pico e prova" },
+      { data: "2027-03-31", dia: "Quarta", semana: "S15", musc: "B1 (manter carga, −1 série)", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-01", dia: "Quinta", semana: "S15", musc: "C1 (leve, sem falha)", corrida: "Leve 6 km com 3 × 1 km no ritmo de 10 km (rec. 2 min)", km: 7.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-02", dia: "Sexta", semana: "S15", musc: "A2 (manter carga, −1 série)", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-03", dia: "Sábado", semana: "S15", musc: "C2", corrida: "Longão curto de afinamento: 10 km em ritmo leve", km: 10.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-04", dia: "Domingo", semana: "S15", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-05", dia: "Segunda", semana: "S15", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-06", dia: "Terça", semana: "S16", musc: "A1 (leve, sem falha)", corrida: "Afinamento: 4 × 400 m no ritmo de 10 km (rec. 2 min)", km: 5.5, bloco: "4 – Pico e prova" },
+      { data: "2027-04-07", dia: "Quarta", semana: "S16", musc: "B1 (leve, sem falha)", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-08", dia: "Quinta", semana: "S16", musc: "Descanso", corrida: "Trote solto 4 km com 3 acelerações de 15 s", km: 4.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-09", dia: "Sexta", semana: "S16", musc: "Descanso", corrida: "Descanso completo", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-10", dia: "Sábado", semana: "S16", musc: "Descanso", corrida: "PROVA: 10 km (meta sub-50:00 — ~4:55/km)", km: 10.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-11", dia: "Domingo", semana: "S16", musc: "Descanso", corrida: "Descanso / caminhada leve 20–30 min", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-12", dia: "Segunda", semana: "S16", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "4 – Pico e prova" },
+      { data: "2027-04-13", dia: "Terça", semana: "S17", musc: "A1 (cargas moderadas)", corrida: "Regenerativo: 6 km muito leve", km: 6.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-14", dia: "Quarta", semana: "S17", musc: "B1 (cargas moderadas)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-15", dia: "Quinta", semana: "S17", musc: "C1 (leve)", corrida: "Leve 8 km em zona aeróbica confortável", km: 8.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-16", dia: "Sexta", semana: "S17", musc: "A2 (cargas moderadas)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-17", dia: "Sábado", semana: "S17", musc: "C2", corrida: "Longão 14 km em ritmo leve", km: 14.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-18", dia: "Domingo", semana: "S17", musc: "B2 (cargas moderadas)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-19", dia: "Segunda", semana: "S17", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-20", dia: "Terça", semana: "S18", musc: "A1", corrida: "Contínuo 8 km em ritmo limiar leve", km: 8.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-21", dia: "Quarta", semana: "S18", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-22", dia: "Quinta", semana: "S18", musc: "C1", corrida: "Leve 9 km em ritmo confortável", km: 9.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-23", dia: "Sexta", semana: "S18", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-24", dia: "Sábado", semana: "S18", musc: "C2 (30 min após o longão)", corrida: "Longão 22 km em ritmo leve (testar gel e hidratação)", km: 22.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-25", dia: "Domingo", semana: "S18", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-26", dia: "Segunda", semana: "S18", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-27", dia: "Terça", semana: "S19", musc: "A1", corrida: "Fartlek aeróbico 9 km (6 × 3 min ritmo de 10 km / 2 min leve)", km: 9.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-28", dia: "Quarta", semana: "S19", musc: "B1", corrida: "Descanso (opcional: 5 km muito leve)", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-29", dia: "Quinta", semana: "S19", musc: "C1", corrida: "Leve 10 km em ritmo confortável", km: 10.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-04-30", dia: "Sexta", semana: "S19", musc: "A2", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-01", dia: "Sábado", semana: "S19", musc: "C2 (30 min após o longão)", corrida: "Longão 25 km em ritmo leve (géis aos 45, 90 e 135 min)", km: 25.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-02", dia: "Domingo", semana: "S19", musc: "B2", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-03", dia: "Segunda", semana: "S19", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-04", dia: "Terça", semana: "S20", musc: "A1 (−1 série/exercício)", corrida: "Leve 8 km em ritmo confortável", km: 8.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-05", dia: "Quarta", semana: "S20", musc: "B1 (−1 série/exercício)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-06", dia: "Quinta", semana: "S20", musc: "C1 (leve)", corrida: "Leve 8 km em ritmo confortável", km: 8.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-07", dia: "Sexta", semana: "S20", musc: "A2 (−1 série/exercício)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-08", dia: "Sábado", semana: "S20", musc: "C2 (leve)", corrida: "Longão-pico 27 km em ritmo leve (ensaio geral para os 31 km)", km: 27.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-09", dia: "Domingo", semana: "S20", musc: "B2 (−1 série/exercício)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-10", dia: "Segunda", semana: "S20", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-11", dia: "Terça", semana: "S21", musc: "A1 (leve, sem falha)", corrida: "Leve 7 km em ritmo confortável", km: 7.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-12", dia: "Quarta", semana: "S21", musc: "B1 (leve, sem falha)", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-13", dia: "Quinta", semana: "S21", musc: "C1 (muito leve)", corrida: "Leve 6 km com 3 acelerações de 20 s", km: 6.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-14", dia: "Sexta", semana: "S21", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-15", dia: "Sábado", semana: "S21", musc: "C2", corrida: "Longão reduzido 14 km em ritmo leve", km: 14.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-16", dia: "Domingo", semana: "S21", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-17", dia: "Segunda", semana: "S21", musc: "Descanso", corrida: "Descanso", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-18", dia: "Terça", semana: "S22", musc: "A1 (muito leve, 2 séries)", corrida: "Leve 5 km", km: 5.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-19", dia: "Quarta", semana: "S22", musc: "Descanso", corrida: "Trote solto 3 km", km: 3.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-20", dia: "Quinta", semana: "S22", musc: "Descanso", corrida: "Descanso completo — hidratação e carboidratos", km: 0.0, bloco: "5 – Ponte 31 km" },
+      { data: "2027-05-21", dia: "Sexta", semana: "S22", musc: "Descanso", corrida: "DESAFIO DE ANIVERSÁRIO: 31 km (ritmo confortável — começar devagar)", km: 31.0, bloco: "5 – Ponte 31 km" }
+    ];
+
+    const MUSCULACAO_EXERCICIOS = [
+      // A1
+      { id: "A1_1", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Supino reto (barra ou halteres)", seriesReps: "4 × 6–8", obs: "Principal; 2 séries de aquecimento" },
+      { id: "A1_2", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Supino inclinado com halteres", seriesReps: "3 × 8–10", obs: "Controle na descida" },
+      { id: "A1_3", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Desenvolvimento sentado (halteres ou máquina)", seriesReps: "4 × 6–8", obs: "Evitar arquear lombar" },
+      { id: "A1_4", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Elevação lateral", seriesReps: "3 × 12–15", obs: "Pausa curta no topo" },
+      { id: "A1_5", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Tríceps testa (barra W ou halteres)", seriesReps: "3 × 8–10", obs: "Cotovelos estáveis" },
+      { id: "A1_6", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Tríceps corda na polia", seriesReps: "3 × 10–12", obs: "Abrir a corda no final" },
+      { id: "A1_7", treino: "A1", foco: "Peito, ombro, tríceps (força)", exercicio: "Prancha frontal", seriesReps: "3 × 40–50 s", obs: "Abdômen firme" },
+      // A2
+      { id: "A2_1", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Supino inclinado com barra ou máquina", seriesReps: "4 × 8–10", obs: "Controle excêntrico" },
+      { id: "A2_2", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Crucifixo na máquina (peck deck) ou halteres", seriesReps: "3 × 10–12", obs: "Amplitude confortável" },
+      { id: "A2_3", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Desenvolvimento Arnold ou na máquina", seriesReps: "3 × 10–12", obs: "Movimento contínuo" },
+      { id: "A2_4", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Elevação lateral na polia ou halteres", seriesReps: "4 × 12–15", obs: "Sem balançar tronco" },
+      { id: "A2_5", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Mergulho no banco ou paralelas assistidas", seriesReps: "3 × 10–12", obs: "Ombros encaixados" },
+      { id: "A2_6", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Tríceps francês unilateral", seriesReps: "3 × 10–12", obs: "Cada braço" },
+      { id: "A2_7", treino: "A2", foco: "Peito, ombro, tríceps (volume)", exercicio: "Abdominal supra no solo ou polia", seriesReps: "3 × 15", obs: "Expirar na subida" },
+      // B1
+      { id: "B1_1", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Puxada frontal (pegada aberta ou neutra)", seriesReps: "4 × 6–8", obs: "Puxar até o peito superior" },
+      { id: "B1_2", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Remada curvada com barra ou cavalinho", seriesReps: "4 × 6–8", obs: "Coluna neutra" },
+      { id: "B1_3", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Remada unilateral com halter (serrote)", seriesReps: "3 × 8–10", obs: "Cada lado" },
+      { id: "B1_4", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Face pull na polia", seriesReps: "3 × 12–15", obs: "Saúde do ombro e postura de corrida" },
+      { id: "B1_5", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Rosca direta (barra reta ou W)", seriesReps: "3 × 8–10", obs: "Sem impulso" },
+      { id: "B1_6", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Rosca martelo com halteres", seriesReps: "3 × 10–12", obs: "Antebraço e braquial" },
+      { id: "B1_7", treino: "B1", foco: "Costas e bíceps (força)", exercicio: "Prancha lateral", seriesReps: "3 × 30–40 s", obs: "Cada lado" },
+      // B2
+      { id: "B2_1", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Barra fixa assistida ou puxada triângulo", seriesReps: "4 × 8–10", obs: "Escápulas deprimidas" },
+      { id: "B2_2", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Remada baixa sentada (polia)", seriesReps: "4 × 10–12", obs: "Segurar 1 s na contração" },
+      { id: "B2_3", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Pulldown na polia (braços estendidos)", seriesReps: "3 × 12–15", obs: "Foco no dorsal" },
+      { id: "B2_4", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Crucifixo inverso (máquina ou halteres)", seriesReps: "3 × 12–15", obs: "Postura para corrida" },
+      { id: "B2_5", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Rosca alternada inclinada (banco 45°)", seriesReps: "3 × 10–12", obs: "Alongamento completo" },
+      { id: "B2_6", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Rosca concentrada ou Scott", seriesReps: "3 × 10–12", obs: "Controle total" },
+      { id: "B2_7", treino: "B2", foco: "Costas e bíceps (volume)", exercicio: "Pallof press (anti-rotação na polia)", seriesReps: "3 × 12", obs: "Cada lado; estabilidade do tronco" },
+      // C1
+      { id: "C1_1", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Aquecimento: bicicleta ergométrica leve + mobilidade de tornozelo/quadril", seriesReps: "5–8 min", obs: "Obrigatório antes de carregar" },
+      { id: "C1_2", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Cadeira extensora isométrica (45°–60°)", seriesReps: "3 × 30–40 s", obs: "Analgesia do tendão patelar; carga moderada" },
+      { id: "C1_3", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Leg press 45° (pés mais altos na plataforma)", seriesReps: "4 × 8–10", obs: "Descer até ~90° ou antes de dor; sem travar joelho" },
+      { id: "C1_4", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Stiff / levantamento terra romeno (barra ou halteres)", seriesReps: "4 × 8–10", obs: "Foco em posterior e glúteo; mínimo estresse no joelho" },
+      { id: "C1_5", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Elevação pélvica (hip thrust)", seriesReps: "4 × 8–10", obs: "Força de glúteo protege o joelho na corrida" },
+      { id: "C1_6", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Mesa flexora", seriesReps: "3 × 10–12", obs: "Excêntrica lenta (3 s)" },
+      { id: "C1_7", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Cadeira abdutora", seriesReps: "3 × 12–15", obs: "Glúteo médio — estabiliza o joelho" },
+      { id: "C1_8", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Panturrilha em pé", seriesReps: "4 × 12–15", obs: "Essencial para corrida longa" },
+      { id: "C1_9", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Panturrilha sentada (sóleo)", seriesReps: "3 × 15", obs: "Pausa de 1 s embaixo" },
+      { id: "C1_10", treino: "C1", foco: "Inferiores (adaptado ao joelho) + core", exercicio: "Dead bug (core)", seriesReps: "3 × 10", obs: "Cada lado; lombar apoiada" },
+      // C2
+      { id: "C2_1", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Cadeira extensora lenta (3 s subida / 4 s descida)", seriesReps: "3 × 10", obs: "Carga leve-moderada; fortalecimento do tendão" },
+      { id: "C2_2", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Step-down controlado (caixote baixo 15–20 cm)", seriesReps: "3 × 10", obs: "Cada perna; joelho alinhado com o 2º dedo do pé" },
+      { id: "C2_3", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Ponte unilateral (elevação pélvica 1 perna)", seriesReps: "3 × 10", obs: "Cada perna" },
+      { id: "C2_4", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Caminhada lateral com mini-band (monster walk)", seriesReps: "3 × 12 passos", obs: "Cada lado" },
+      { id: "C2_5", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Panturrilha unilateral no degrau", seriesReps: "3 × 12", obs: "Cada perna" },
+      { id: "C2_6", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Tibial anterior (elevação da ponta do pé na parede)", seriesReps: "3 × 15", obs: "Previne canelite" },
+      { id: "C2_7", treino: "C2", foco: "Estabilidade e prevenção (30 min, após o longão)", exercicio: "Prancha com toque no ombro", seriesReps: "3 × 16 toques", obs: "Quadril parado" }
+    ];
+
+    const CORRIDA_EDUCATIVOS = [
+      {
+        id: "EDU_1",
+        treino: "CORRIDA",
+        foco: "Aquecimento & Técnica de Corrida",
+        exercicio: "Acelerações progressivas (Strides 20s)",
+        seriesReps: "3–4 × 20 s",
+        obs: "Acelere gradualmente até ~85–90% da velocidade máxima, mantendo postura alta e passada leve. Recupere 40s caminhando."
+      },
+      {
+        id: "EDU_2",
+        treino: "CORRIDA",
+        foco: "Coordenação & Cadência",
+        exercicio: "Skipping alto + Anfersen (Educativos)",
+        seriesReps: "2 × 30 m cada",
+        obs: "Joelho sobe rápido (skipping) e calcanhar toca próximo ao glúteo (anfersen). Braços ativos a 90°."
+      },
+      {
+        id: "EDU_3",
+        treino: "CORRIDA",
+        foco: "Prevenção & Mobilidade Pré-Treino",
+        exercicio: "Mobilidade de tornozelo e quadril (Balanço de perna)",
+        seriesReps: "2 × 10 cada lado",
+        obs: "Essencial antes de tiros e longões para destravar a amplitude da passada sem sobrecarregar o joelho."
+      }
+    ];
+
+    const ZONAS_RITMO = [
+      { id: "26:00", teste5k: "26:00 (5:12/km)", leve: "6:15 – 6:45/km", limiar: "5:25 – 5:35/km", intervalado: "4:55 – 5:05/km", curtos: "4:35 – 4:45/km", eq10k: "54:00 (5:24/km)" },
+      { id: "25:00", teste5k: "25:00 (5:00/km)", leve: "6:00 – 6:30/km", limiar: "5:12 – 5:22/km", intervalado: "4:45 – 4:55/km", curtos: "4:25 – 4:35/km", eq10k: "52:00 (5:12/km)" },
+      { id: "24:00", teste5k: "24:00 (4:48/km)", leve: "5:50 – 6:20/km", limiar: "5:00 – 5:10/km", intervalado: "4:33 – 4:43/km", curtos: "4:15 – 4:25/km", eq10k: "50:00 (5:00/km)" },
+      { id: "23:00", teste5k: "23:00 (4:36/km)", leve: "5:40 – 6:10/km", limiar: "4:48 – 4:58/km", intervalado: "4:22 – 4:32/km", curtos: "4:05 – 4:15/km", eq10k: "48:00 (4:48/km)" },
+      { id: "22:00", teste5k: "22:00 (4:24/km)", leve: "5:30 – 6:00/km", limiar: "4:36 – 4:46/km", intervalado: "4:10 – 4:20/km", curtos: "3:55 – 4:05/km", eq10k: "46:00 (4:36/km)" },
+      { id: "21:00", teste5k: "21:00 (4:12/km)", leve: "5:15 – 5:45/km", limiar: "4:24 – 4:34/km", intervalado: "4:00 – 4:10/km", curtos: "3:45 – 3:55/km", eq10k: "44:00 (4:24/km)" }
+    ];
+
+    const REGRAS_PROTOCOLO = [
+      { tema: "Ordem do dia", regra: "Quando houver corrida e musculação no mesmo dia, corra primeiro e treine musculação depois (ou em turnos separados).", icon: "arrow-right-left", color: "emerald" },
+      { tema: "Musculação", regra: "Mantenha 1–2 repetições na reserva (sem falha muscular), exceto nas semanas leves/afinamento (3–4 repetições na reserva). Progrida carga em 2–5% quando atingir o topo das repetições.", icon: "dumbbell", color: "amber" },
+      { tema: "Volume por bloco", regra: "Entrada: 24,5 km | Bloco 1 (S1–S4): 117 km | Bloco 2 (S5–S8): 137 km | Bloco 3 (S9–S12): 154 km | Bloco 4 (S13–S16): 128,5 km | Bloco 5 (S17–S22): 198 km. Total geral: 759 km.", icon: "layers", color: "cyan" },
+      { tema: "Semanas leves", regra: "S4, S8, S12 e S16 são semanas de descarga/afinamento. Não pule essas semanas — é nelas que o corpo absorve o treino e evita lesão.", icon: "battery-charging", color: "emerald" },
+      { tema: "Aquecimento da corrida", regra: "Antes de intervalados e contínuos em limiar, faça 1,5–2 km de trote leve + mobilidade + 3 acelerações de 20 s.", icon: "flame", color: "amber" },
+      { tema: "Corrida opcional (quarta)", regra: "Só faça os 4–5 km muito leves se estiver dormindo bem, sem dor no joelho e com energia.", icon: "heart-pulse", color: "cyan" },
+      { tema: "Faltou um treino", regra: "Não tente compensar acumulando treinos intensos seguidos. Retome a planilha no dia seguinte.", icon: "shield-alert", color: "rose" },
+      { tema: "Joelho", regra: "Desconforto leve até 3/10 que não piora durante nem no dia seguinte é aceitável. Dor > 3/10 ou que altera a passada: reduza volume/carga e priorize C1/C2.", icon: "activity", color: "rose" },
+      { tema: "Calor", regra: "Entre dezembro e março, corra cedo ou no fim da tarde e ajuste o ritmo em 10–20 s/km em dias muito quentes/úmidos.", icon: "sun", color: "amber" },
+      { tema: "Ponte 31 km (Bloco 5)", regra: "Depois dos 10 km em 10/04, o foco deixa de ser velocidade e passa a ser tempo em pé. Corra os 31 km em ritmo bem confortável (ex.: 6:45–7:15/km ou estratégia 9 min correndo + 1 min caminhando).", icon: "milestone", color: "emerald" },
+      { tema: "Alimentação no longão", regra: "A partir de 16 km, treine ingerir 30–60 g de carboidrato/hora (ex.: 1 gel a cada 40–45 min com água) e 400–600 ml de água/hora.", icon: "zap", color: "cyan" },
+      { tema: "Depois de 21/05", regra: "Tire 7–10 dias bem leves (apenas caminhadas, trotes curtos e musculação leve) para recuperação completa.", icon: "trophy", color: "amber" }
+    ];
+
+    // =========================================================================
+    // 2. EXERCISE EXECUTION CUES & BIOMECHANICAL SVG ANIMATION GENERATOR
+    // =========================================================================
+
+    function getExerciseMetadata(ex) {
+      const name = ex.exercicio.toLowerCase();
+      let category = "upper_push";
+      let cues = [
+        "Mantenha a postura alinhada, abdômen contraído e respiração controlada (expire na fase de maior esforço).",
+        "Respeite a reserva de 1–2 repetições (sem falha técnica) para preservar a recuperação das corridas.",
+        `Foco da planilha: ${ex.obs}.`
+      ];
+
+      if (name.includes("supino") || name.includes("crucifixo") || name.includes("mergulho")) {
+        category = "bench_press";
+        cues = [
+          "Retraia e deprima as escápulas contra o banco antes de iniciar o movimento.",
+          "Desça a carga com controle (2–3s) mantendo os cotovelos a ~45° do tronco.",
+          "Empurre explosivamente sem tirar os glúteos ou a cabeça do banco.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("desenvolvimento") || name.includes("elevação lateral")) {
+        category = "shoulder_press";
+        cues = [
+          "Trave o abdômen e glúteos para evitar hiperextensão da coluna lombar.",
+          "Na elevação lateral, suba os halteres no plano escapular (levemente à frente) até a linha dos ombros.",
+          "Evite usar impulso do tronco; controle a descida.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("tríceps")) {
+        category = "triceps";
+        cues = [
+          "Mantenha os cotovelos fixos ao lado do corpo ou apontados para o teto (no testa/francês).",
+          "Estenda completamente o cotovelo no final do movimento contraindo o tríceps.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("puxada") || name.includes("remada") || name.includes("barra fixa") || name.includes("pulldown") || name.includes("face pull") || name.includes("inverso")) {
+        category = "back_row";
+        cues = [
+          "Inicie o movimento encaixando as escápulas para trás e para baixo antes de dobrar os cotovelos.",
+          "Puxe com os cotovelos próximos ao tronco sem arredondar a coluna.",
+          "Postura forte nas costas melhora diretamente sua economia de corrida nos quilômetros finais!",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("rosca")) {
+        category = "biceps";
+        cues = [
+          "Mantenha os cotovelos estabilizados ao lado do tronco sem balançar os ombros.",
+          "Controle a fase excêntrica (descida) por 2 segundos.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("prancha") || name.includes("abdominal") || name.includes("dead bug") || name.includes("pallof")) {
+        category = "core";
+        cues = [
+          "Mantenha a pelve neutra e costelas fechadas; não deixe a lombar arquear.",
+          "Respire de forma contínua mantendo a tensão abdominal profunda.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("extensora") || name.includes("leg press") || name.includes("step-down")) {
+        category = "knee_quad";
+        cues = [
+          "PROTEÇÃO AO JOELHO: Mantenha o joelho sempre alinhado com o 2º dedo do pé (evite valgo dinâmico).",
+          "Respeite a regra de dor ≤ 3/10; controle a descida sem quicar no fundo.",
+          "Na extensora isométrica/lenta, o objetivo é fortalecer o tendão patelar com segurança.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("stiff") || name.includes("pélvica") || name.includes("ponte") || name.includes("flexora") || name.includes("abdutora") || name.includes("band")) {
+        category = "glute_ham";
+        cues = [
+          "Glúteo médio e máximo fortes absorvem o impacto da corrida e poupam seus joelhos.",
+          "No Stiff, empurre o quadril para trás mantendo a barra/halteres rente às pernas e coluna reta.",
+          "Na elevação pélvica, faça retroversão pélvica no topo contraindo forte os glúteos.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("panturrilha") || name.includes("tibial") || name.includes("bicicleta")) {
+        category = "calf";
+        cues = [
+          "Amplitude máxima: alongue bem o calcanhar na descida e suba o máximo possível.",
+          "Evite 'quicar' usando o tendão de Aquiles; faça uma pausa de 1s embaixo.",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      } else if (name.includes("acelerações") || name.includes("skipping") || name.includes("mobilidade")) {
+        category = "run_drill";
+        cues = [
+          "Mantenha o tronco levemente inclinado à frente a partir dos tornozelos, sem sentar o quadril.",
+          "Aterrissagem leve e rápida abaixo do centro de gravidade (cadência alta ~175–185 spm).",
+          `Nota do plano: ${ex.obs}.`
+        ];
+      }
+
+      return { category, cues };
+    }
+
+    function buildBiomechanicalSVG(category) {
+      // Returns crisp, animated vector biomechanics diagrams tailored to the exercise movement pattern
+      const diagrams = {
+        bench_press: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <!-- Bench -->
+            <rect x="45" y="108" width="170" height="10" rx="5" fill="#1F2937"/>
+            <rect x="70" y="118" width="12" height="22" rx="3" fill="#374151"/>
+            <rect x="178" y="118" width="12" height="22" rx="3" fill="#374151"/>
+            <!-- Athlete Torso & Head -->
+            <circle cx="65" cy="96" r="11" fill="#4B5563"/>
+            <rect x="78" y="92" width="95" height="15" rx="7" fill="#374151"/>
+            <!-- Chest Highlight -->
+            <ellipse cx="112" cy="92" rx="18" ry="6" fill="#F59E0B" opacity="0.75">
+              <animate attributeName="opacity" values="0.35;0.95;0.35" dur="2.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- Animated Arms & Barbell -->
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0,0; 0,-36; 0,0" dur="2.4s" repeatCount="indefinite"/>
+              <line x1="108" y1="90" x2="108" y2="75" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+              <line x1="118" y1="90" x2="118" y2="75" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+              <line x1="75" y1="75" x2="152" y2="75" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round"/>
+              <rect x="70" y="62" width="8" height="26" rx="2" fill="#F59E0B"/>
+              <rect x="148" y="62" width="8" height="26" rx="2" fill="#F59E0B"/>
+            </g>
+            <text x="130" y="22" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Empurre verticalmente • Escápulas retraídas</text>
+          </svg>`,
+        shoulder_press: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <!-- Seated Torso -->
+            <rect x="115" y="75" width="30" height="55" rx="12" fill="#374151"/>
+            <circle cx="130" cy="56" r="12" fill="#4B5563"/>
+            <!-- Deltoid Glow -->
+            <circle cx="110" cy="78" r="8" fill="#F59E0B" opacity="0.85">
+              <animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="150" cy="78" r="8" fill="#F59E0B" opacity="0.85">
+              <animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Animated Dumbbells -->
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0,0; 0,-34; 0,0" dur="2.2s" repeatCount="indefinite"/>
+              <rect x="86" y="56" width="22" height="8" rx="3" fill="#F59E0B"/>
+              <rect x="152" y="56" width="22" height="8" rx="3" fill="#F59E0B"/>
+              <line x1="110" y1="78" x2="97" y2="60" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+              <line x1="150" y1="78" x2="163" y2="60" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <text x="130" y="142" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Core firme • Sem arquear a lombar</text>
+          </svg>`,
+        triceps: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <rect x="110" y="45" width="26" height="75" rx="11" fill="#374151"/>
+            <circle cx="123" cy="28" r="11" fill="#4B5563"/>
+            <!-- Upper arm fixed -->
+            <line x1="128" y1="54" x2="128" y2="85" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+            <!-- Triceps Highlight -->
+            <ellipse cx="123" cy="70" rx="5" ry="12" fill="#F59E0B">
+              <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- Forearm extending -->
+            <line x1="128" y1="85" x2="165" y2="85" stroke="#E5E7EB" stroke-width="5" stroke-linecap="round">
+              <animate attributeName="y2" values="72;115;72" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="x2" values="162;138;162" dur="2s" repeatCount="indefinite"/>
+            </line>
+            <text x="130" y="140" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Cotovelo fixo • Extensão completa</text>
+          </svg>`,
+        back_row: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <!-- Torso angled -->
+            <line x1="85" y1="115" x2="135" y2="62" stroke="#374151" stroke-width="22" stroke-linecap="round"/>
+            <circle cx="147" cy="48" r="11" fill="#4B5563"/>
+            <!-- Lats highlight -->
+            <ellipse cx="115" cy="82" rx="16" ry="8" transform="rotate(-45 115 82)" fill="#F59E0B">
+              <animate attributeName="opacity" values="0.3;0.95;0.3" dur="2.3s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- Rowing arm -->
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0,0; -16,-18; 0,0" dur="2.3s" repeatCount="indefinite"/>
+              <line x1="125" y1="70" x2="145" y2="112" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="145" cy="116" r="10" fill="#F59E0B"/>
+            </g>
+            <text x="130" y="142" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Coluna neutra • Puxe com os cotovelos</text>
+          </svg>`,
+        biceps: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <rect x="110" y="45" width="26" height="75" rx="11" fill="#374151"/>
+            <circle cx="123" cy="28" r="11" fill="#4B5563"/>
+            <line x1="126" y1="54" x2="126" y2="86" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="131" cy="70" rx="5" ry="11" fill="#F59E0B">
+              <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+            </ellipse>
+            <line x1="126" y1="86" x2="164" y2="86" stroke="#E5E7EB" stroke-width="5" stroke-linecap="round">
+              <animate attributeName="y2" values="114;56;114" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="x2" values="138;145;138" dur="2s" repeatCount="indefinite"/>
+            </line>
+            <text x="130" y="140" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Sem balanço do tronco • Descida controlada</text>
+          </svg>`,
+        core: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <line x1="35" y1="115" x2="225" y2="115" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/>
+            <!-- Plank / Core Body -->
+            <line x1="65" y1="86" x2="185" y2="96" stroke="#4B5563" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="52" cy="82" r="10" fill="#6B7280"/>
+            <line x1="68" y1="90" x2="68" y2="112" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="185" y1="96" x2="192" y2="112" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+            <!-- Core Activation Pulse -->
+            <rect x="102" y="83" width="46" height="14" rx="7" fill="#10B981">
+              <animate attributeName="opacity" values="0.35;0.95;0.35" dur="2s" repeatCount="indefinite"/>
+            </rect>
+            <text x="130" y="138" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Pelve neutra • Abdômen contraído 360°</text>
+          </svg>`,
+        knee_quad: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <!-- Leg Press / Knee Safe Angle Guide -->
+            <line x1="40" y1="120" x2="110" y2="120" stroke="#374151" stroke-width="8" stroke-linecap="round"/>
+            <line x1="65" y1="118" x2="55" y2="75" stroke="#4B5563" stroke-width="14" stroke-linecap="round"/>
+            <!-- Thigh -->
+            <line x1="72" y1="114" x2="135" y2="85" stroke="#9CA3AF" stroke-width="11" stroke-linecap="round">
+              <animate attributeName="x2" values="120;145;120" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="y2" values="78;94;78" dur="2.6s" repeatCount="indefinite"/>
+            </line>
+            <!-- Shin -->
+            <line x1="135" y1="85" x2="185" y2="55" stroke="#E5E7EB" stroke-width="9" stroke-linecap="round">
+              <animate attributeName="x1" values="120;145;120" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="y1" values="78;94;78" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="x2" values="165;200;165" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="y2" values="48;65;48" dur="2.6s" repeatCount="indefinite"/>
+            </line>
+            <!-- Knee Safety Ring -->
+            <circle cx="135" cy="85" r="11" fill="none" stroke="#10B981" stroke-width="2.5">
+              <animate attributeName="cx" values="120;145;120" dur="2.6s" repeatCount="indefinite"/>
+              <animate attributeName="cy" values="78;94;78" dur="2.6s" repeatCount="indefinite"/>
+            </circle>
+            <text x="130" y="22" text-anchor="middle" fill="#10B981" font-size="10" font-weight="bold" font-family="Inter">Ângulo seguro (~90°) • Sem travar o joelho</text>
+          </svg>`,
+        glute_ham: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <line x1="35" y1="122" x2="225" y2="122" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/>
+            <!-- Hip Thrust / Hinge Motion -->
+            <line x1="65" y1="92" x2="125" y2="112" stroke="#4B5563" stroke-width="14" stroke-linecap="round">
+              <animate attributeName="y2" values="114;88;114" dur="2.4s" repeatCount="indefinite"/>
+            </line>
+            <line x1="125" y1="112" x2="178" y2="92" stroke="#9CA3AF" stroke-width="11" stroke-linecap="round">
+              <animate attributeName="y1" values="114;88;114" dur="2.4s" repeatCount="indefinite"/>
+            </line>
+            <line x1="178" y1="92" x2="182" y2="120" stroke="#E5E7EB" stroke-width="9" stroke-linecap="round"/>
+            <!-- Glute Activation -->
+            <circle cx="125" cy="100" r="11" fill="#F59E0B">
+              <animate attributeName="cy" values="114;88;114" dur="2.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/>
+            </circle>
+            <text x="130" y="24" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Glúteos fortes protegem o joelho na corrida</text>
+          </svg>`,
+        calf: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <rect x="95" y="112" width="70" height="16" rx="4" fill="#1F2937"/>
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0,4; 0,-14; 0,4" dur="2s" repeatCount="indefinite"/>
+              <line x1="130" y1="35" x2="130" y2="98" stroke="#9CA3AF" stroke-width="12" stroke-linecap="round"/>
+              <ellipse cx="123" cy="68" rx="6" ry="16" fill="#F59E0B">
+                <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/>
+              </ellipse>
+              <line x1="130" y1="98" x2="152" y2="108" stroke="#E5E7EB" stroke-width="8" stroke-linecap="round"/>
+            </g>
+            <text x="130" y="20" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="Inter">Amplitude total • Pausa de 1s embaixo</text>
+          </svg>`,
+        run_drill: `
+          <svg viewBox="0 0 260 150" class="w-full h-full">
+            <line x1="30" y1="125" x2="230" y2="125" stroke="#1F2937" stroke-width="3" stroke-dasharray="6 4"/>
+            <!-- Runner Posture & Cadence -->
+            <circle cx="135" cy="36" r="10" fill="#10B981"/>
+            <line x1="133" y1="48" x2="125" y2="85" stroke="#E5E7EB" stroke-width="10" stroke-linecap="round"/>
+            <!-- Knee Drive -->
+            <line x1="125" y1="85" x2="156" y2="75" stroke="#34D399" stroke-width="8" stroke-linecap="round">
+              <animate attributeName="x2" values="156;110;156" dur="1.1s" repeatCount="indefinite"/>
+              <animate attributeName="y2" values="75;105;75" dur="1.1s" repeatCount="indefinite"/>
+            </line>
+            <line x1="156" y1="75" x2="152" y2="102" stroke="#10B981" stroke-width="7" stroke-linecap="round">
+              <animate attributeName="x1" values="156;110;156" dur="1.1s" repeatCount="indefinite"/>
+              <animate attributeName="y1" values="75;105;75" dur="1.1s" repeatCount="indefinite"/>
+              <animate attributeName="x2" values="152;102;152" dur="1.1s" repeatCount="indefinite"/>
+              <animate attributeName="y2" values="102;122;102" dur="1.1s" repeatCount="indefinite"/>
+            </line>
+            <text x="130" y="142" text-anchor="middle" fill="#34D399" font-size="10" font-weight="bold" font-family="Inter">Postura alta • Cadência leve (~180 spm)</text>
+          </svg>`
+      };
+      return diagrams[category] || diagrams.bench_press;
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (PERSISTED IN LOCALSTORAGE)
+    // =========================================================================
+
+    const STORAGE_KEY = "ponte31k_app_state_v1";
+
+    let state = {
+      activeTab: "plano",
+      completedDays: {},       // { "2026-12-15": true }
+      dayNotes: {},            // { "2026-12-15": "Sensação ótima, joelho 0/10" }
+      selected5kZone: "25:00", // Default benchmark 25:00 (5:00/km)
+      activeWorkoutTab: "A1",  // A1, A2, B1, B2, C1, C2, CORRIDA
+      workoutModifierNote: "", // e.g. "(−2 séries/exercício)" when jumped from day card
+      exerciseWeights: {},     // { "A1_1": "60 kg" }
+      exerciseCompletedSets: {}, // { "A1_1": [true, true, false, false] }
+      filterBloco: "Todos",
+      filterSemana: "Todas",
+      filterStatus: "Todos"
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error("Erro ao carregar dados salvos:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Erro ao salvar dados:", e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      toastMsg.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. HELPER UTILITIES (DATES, PACES, COUNTERS)
+    // =========================================================================
+
+    function formatDateBR(isoStr) {
+      const [y, m, d] = isoStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getReferenceTodayISO() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      if (todayStr < "2026-12-15") return "2026-12-15";
+      if (todayStr > "2027-05-21") return "2027-05-21";
+      return todayStr;
+    }
+
+    function getDaysCountdown(targetISO) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const [y, m, d] = targetISO.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? `${diff}d` : "Hoje!";
+    }
+
+    function getActivePaceObj() {
+      return ZONAS_RITMO.find(z => z.id === state.selected5kZone) || ZONAS_RITMO[1];
+    }
+
+    function detectRunPaceHint(corridaText) {
+      const p = getActivePaceObj();
+      const t = corridaText.toLowerCase();
+      if (t.includes("descanso")) return null;
+      if (t.includes("31 km")) return { label: "Ritmo Alvo 31K", pace: "6:45 – 7:15/km (ou 9' + 1')", color: "emerald" };
+      if (t.includes("prova: 10 km")) return { label: "Meta Prova 10K", pace: "~4:55/km (Sub-50)", color: "cyan" };
+      if (t.includes("teste de 5 km")) return { label: "Teste Máximo 5K", pace: p.teste5k.split(" ")[1].replace(/[()]/g, ""), color: "rose" };
+      if (t.includes("400 m") || t.includes("600 m")) return { label: "Tiros Curtos", pace: p.curtos, color: "amber" };
+      if (t.includes("800 m") || t.includes("1.000 m") || t.includes("intervalado")) return { label: "Intervalado", pace: p.intervalado, color: "amber" };
+      if (t.includes("limiar")) return { label: "Ritmo Limiar", pace: p.limiar, color: "cyan" };
+      if (t.includes("ritmo de 10 km") || t.includes("progressivo") || t.includes("simulado") || t.includes("fartlek")) {
+        return { label: "Leve + Ritmo 10K", pace: `${p.leve} → ${p.eq10k.split(" ")[1].replace(/[()]/g, "")}`, color: "cyan" };
+      }
+      return { label: "Zona Aeróbica Leve", pace: p.leve, color: "emerald" };
+    }
+
+    function parseWorkoutCode(muscText) {
+      if (!muscText || muscText.toLowerCase().startsWith("descanso")) return null;
+      const match = muscText.match(/^(A1|A2|B1|B2|C1|C2)/i);
+      if (!match) return null;
+      const code = match[1].toUpperCase();
+      const extra = muscText.slice(code.length).trim();
+      return { code, extra };
+    }
+
+    function computeStats() {
+      const totalDays = PLANO_DIARIO.length; // 158
+      const totalKm = PLANO_DIARIO.reduce((acc, d) => acc + d.km, 0); // 759.0
+      let doneDays = 0;
+      let doneKm = 0;
+
+      PLANO_DIARIO.forEach(d => {
+        if (state.completedDays[d.data]) {
+          doneDays++;
+          doneKm += d.km;
+        }
+      });
+
+      const pctDays = Math.round((doneDays / totalDays) * 100);
+      const pctKm = Math.round((doneKm / totalKm) * 100);
+
+      return { totalDays, totalKm, doneDays, doneKm, pctDays, pctKm };
+    }
+
+    // =========================================================================
+    // 5. REST TIMER ENGINE (WITH WEB AUDIO API BEEP)
+    // =========================================================================
+
+    let timerInterval = null;
+    let timerSecondsLeft = 0;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function openRestTimerModal() {
+      document.getElementById("timerModal").classList.remove("hidden");
+    }
+
+    function closeRestTimerModal() {
+      document.getElementById("timerModal").classList.add("hidden");
+    }
+
+    function startTimer(seconds) {
+      closeRestTimerModal();
+      clearInterval(timerInterval);
+      timerSecondsLeft = seconds;
+      updateTimerUI();
+      document.getElementById("floatingTimerBar").classList.remove("hidden");
+
+      timerInterval = setInterval(() => {
+        timerSecondsLeft--;
+        if (timerSecondsLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById("floatingTimerBar").classList.add("hidden");
+          document.getElementById("headerTimerText").textContent = "Descanso";
+          playBeep();
+          showToast("Descanso concluído! Hora da próxima série.");
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function adjustTimer(delta) {
+      timerSecondsLeft = Math.max(5, timerSecondsLeft + delta);
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById("floatingTimerBar").classList.add("hidden");
+      document.getElementById("headerTimerText").textContent = "Descanso";
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, "0");
+      const s = String(timerSecondsLeft % 60).padStart(2, "0");
+      const formatted = `${m}:${s}`;
+      document.getElementById("floatingTimerCountdown").textContent = formatted;
+      document.getElementById("headerTimerText").textContent = formatted;
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION & RENDERERS
+    // =========================================================================
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isTarget = btn.getAttribute("data-tab") === tabName;
+        if (isTarget) {
+          btn.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-emerald-400 bg-emerald-500/10";
+        } else {
+          btn.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 text-gray-400 hover:text-gray-200";
+        }
+      });
+
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCurrentTab() {
+      const main = document.getElementById("mainContent");
+      if (state.activeTab === "plano") {
+        main.innerHTML = renderPlanoTab();
+      } else if (state.activeTab === "treinos") {
+        main.innerHTML = renderTreinosTab();
+      } else if (state.activeTab === "ritmos") {
+        main.innerHTML = renderRitmosTab();
+      } else if (state.activeTab === "progresso") {
+        main.innerHTML = renderProgressoTab();
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: PLANO DIÁRIO ("Hoje / Plano")
+    // -------------------------------------------------------------------------
+    function renderPlanoTab() {
+      const stats = computeStats();
+      const refToday = getReferenceTodayISO();
+      const blocos = ["Todos", "Entrada", "1 – Base", "2 – Desenvolvimento", "3 – Específico 10 km", "4 – Pico e prova", "5 – Ponte 31 km"];
+      const semanas = ["Todas", "Entrada", ...Array.from({ length: 22 }, (_, i) => `S${i + 1}`)];
+
+      const filteredDays = PLANO_DIARIO.filter(item => {
+        if (state.filterBloco !== "Todos" && item.bloco !== state.filterBloco) return false;
+        if (state.filterSemana !== "Todas" && item.semana !== state.filterSemana) return false;
+        const isDone = !!state.completedDays[item.data];
+        if (state.filterStatus === "Pendentes" && isDone) return false;
+        if (state.filterStatus === "Concluídos" && !isDone) return false;
+        return true;
+      });
+
+      return `
+        <div class="tab-fade space-y-4">
+          <!-- Hero Summary Dashboard Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#131C31] to-[#0D1424] border border-[#1F2937] p-4 shadow-xl relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">Jornada 22 Semanas</span>
+                <h2 class="text-lg font-black text-white leading-tight">Painel de Controle</h2>
+              </div>
+              <button onclick="scrollToTodayCard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 text-gray-950 font-extrabold text-xs shadow-lg hover:bg-emerald-400 transition active:scale-95">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                Ir para Hoje
+              </button>
+            </div>
+
+            <!-- 3 Mini KPIs -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-2xl bg-[#090D16]/80 border border-[#1F2937] p-2.5">
+                <p class="text-[10px] text-gray-400 font-medium">Treinos Feitos</p>
+                <p class="text-base font-black text-white mt-0.5">${stats.doneDays}<span class="text-xs font-semibold text-gray-500">/${stats.totalDays}</span></p>
+                <div class="w-full h-1.5 bg-gray-800 rounded-full mt-1.5 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${stats.pctDays}%"></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#090D16]/80 border border-[#1F2937] p-2.5">
+                <p class="text-[10px] text-gray-400 font-medium">Volume KM</p>
+                <p class="text-base font-black text-cyan-400 mt-0.5">${stats.doneKm.toFixed(1)}<span class="text-xs font-semibold text-gray-500">/${stats.totalKm}</span></p>
+                <div class="w-full h-1.5 bg-gray-800 rounded-full mt-1.5 overflow-hidden">
+                  <div class="h-full bg-cyan-400 rounded-full transition-all duration-500" style="width: ${stats.pctKm}%"></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#090D16]/80 border border-[#1F2937] p-2.5">
+                <p class="text-[10px] text-gray-400 font-medium">Contagem</p>
+                <p class="text-xs font-extrabold text-amber-400 mt-1">10K: ${getDaysCountdown("2027-04-10")}</p>
+                <p class="text-xs font-extrabold text-emerald-400 mt-0.5">31K: ${getDaysCountdown("2027-05-21")}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="space-y-2">
+            <!-- Bloco Horizontal Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${blocos.map(b => {
+                const active = state.filterBloco === b;
+                return `<button onclick="setFilter('filterBloco', '${b}')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  active
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50"
+                    : "bg-[#111827] text-gray-400 border-[#1F2937] hover:text-gray-200"
+                }">${b}</button>`;
+              }).join("")}
+            </div>
+
+            <!-- Semana & Status Row -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="relative">
+                <select onchange="setFilter('filterSemana', this.value)" class="w-full appearance-none bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:outline-none focus:border-emerald-500">
+                  ${semanas.map(s => `<option value="${s}" ${state.filterSemana === s ? "selected" : ""}>Semana: ${s}</option>`).join("")}
+                </select>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+
+              <div class="grid grid-cols-3 bg-[#111827] border border-[#1F2937] rounded-xl p-0.5">
+                ${["Todos", "Pendentes", "Concluídos"].map(st => {
+                  const active = state.filterStatus === st;
+                  return `<button onclick="setFilter('filterStatus', '${st}')" class="rounded-lg text-[11px] font-bold py-1.5 transition ${
+                    active ? "bg-gray-800 text-white shadow" : "text-gray-400 hover:text-gray-200"
+                  }">${st === "Concluídos" ? "Feitos" : st}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Count -->
+          <div class="flex items-center justify-between text-[11px] text-gray-400 px-1">
+            <span>Exibindo <strong class="text-white">${filteredDays.length}</strong> dias</span>
+            <span class="text-cyan-400">Zona 5K ativa: <strong>${state.selected5kZone}</strong></span>
+          </div>
+
+          <!-- Daily Cards List -->
+          <div class="space-y-3">
+            ${filteredDays.length === 0 ? `
+              <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-8 text-center space-y-2">
+                <i data-lucide="search-x" class="w-8 h-8 text-gray-500 mx-auto"></i>
+                <p class="text-sm font-bold text-gray-300">Nenhum dia encontrado neste filtro</p>
+                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-bold">Limpar Filtros</button>
+              </div>
+            ` : filteredDays.map(item => renderDayCard(item, item.data === refToday)).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDayCard(item, isRefToday) {
+      const isDone = !!state.completedDays[item.data];
+      const note = state.dayNotes[item.data] || "";
+      const isRaceDay = item.corrida.includes("PROVA:") || item.corrida.includes("DESAFIO DE ANIVERSÁRIO");
+      const paceHint = detectRunPaceHint(item.corrida);
+      const parsedMusc = parseWorkoutCode(item.musc);
+      const isRestRun = item.corrida.toLowerCase().startsWith("descanso");
+      const isRestMusc = item.musc.toLowerCase().startsWith("descanso");
+
+      return `
+        <div id="day-card-${item.data}" class="rounded-3xl border transition-all duration-200 p-4 ${
+          isDone
+            ? "bg-[#0D1715] border-emerald-500/40"
+            : isRaceDay
+              ? "bg-gradient-to-br from-[#161E31] to-[#111827] border-amber-500/60 shadow-lg"
+              : isRefToday
+                ? "bg-[#111827] border-cyan-500/60 shadow-lg"
+                : "bg-[#111827] border-[#1F2937]"
+        }">
+          <!-- Card Header: Date, Week Badge, Check Button -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center flex-wrap gap-1.5">
+                <span class="text-sm font-black text-white">${formatDateBR(item.data)}</span>
+                <span class="text-xs font-semibold text-gray-400">• ${item.dia}</span>
+                <span class="px-2 py-0.5 rounded-md bg-gray-800 text-gray-300 text-[10px] font-extrabold border border-gray-700">${item.semana}</span>
+                ${isRefToday ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold border border-cyan-500/40">HOJE / INÍCIO</span>` : ""}
+                ${isRaceDay ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-extrabold border border-amber-500/40">DIA ALVO</span>` : ""}
+              </div>
+              <p class="text-[11px] text-gray-500 mt-0.5">${item.bloco}</p>
+            </div>
+
+            <!-- Big Interactive Check Button -->
+            <button onclick="toggleDayDone('${item.data}')" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl font-extrabold text-xs transition active:scale-90 ${
+              isDone
+                ? "bg-emerald-500 text-gray-950 shadow-lg shadow-emerald-500/20"
+                : "bg-[#090D16] text-gray-300 border border-[#1F2937] hover:border-emerald-500/50"
+            }">
+              <i data-lucide="${isDone ? "check-circle-2" : "circle"}" class="w-4 h-4"></i>
+              <span>${isDone ? "Feito" : "Marcar"}</span>
+            </button>
+          </div>
+
+          <!-- Workout Details Stack -->
+          <div class="mt-3 space-y-2">
+            <!-- Corrida Block -->
+            <div class="rounded-2xl bg-[#090D16]/90 border border-[#1F2937]/90 p-3">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider ${isRestRun ? "text-gray-500" : "text-emerald-400"}">
+                  <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+                  Corrida
+                </span>
+                ${item.km > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-black border border-emerald-500/30">${item.km.toFixed(1).replace(".0", "")} km</span>` : ""}
+              </div>
+              <p class="text-xs font-semibold leading-relaxed ${isDone ? "text-gray-300" : "text-gray-100"}">${item.corrida}</p>
+
+              ${paceHint ? `
+                <div class="mt-2 pt-2 border-t border-gray-800/80 flex items-center justify-between text-[11px]">
+                  <span class="text-gray-400 flex items-center gap-1">
+                    <i data-lucide="gauge" class="w-3 h-3 text-cyan-400"></i>
+                    ${paceHint.label}:
+                  </span>
+                  <span class="font-extrabold text-cyan-300">${paceHint.pace}</span>
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Musculação Block -->
+            <div class="rounded-2xl bg-[#090D16]/90 border border-[#1F2937]/90 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider ${isRestMusc ? "text-gray-500" : "text-amber-400"}">
+                  <i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>
+                  Musculação
+                </span>
+                <p class="text-xs font-semibold mt-0.5 ${isRestMusc ? "text-gray-400" : "text-gray-100"}">${item.musc}</p>
+              </div>
+
+              ${parsedMusc ? `
+                <button onclick="openWorkoutFromPlan('${parsedMusc.code}', '${parsedMusc.extra.replace(/'/g, "\\'")}')" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-extrabold transition active:scale-95">
+                  <span>Ficha ${parsedMusc.code}</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <!-- Expandable Notes Footer -->
+          <div class="mt-2.5 pt-2 border-t border-gray-800/70">
+            <details ${note ? "open" : ""} class="group">
+              <summary class="list-none flex items-center justify-between text-[11px] text-gray-400 hover:text-gray-200 cursor-pointer select-none py-0.5">
+                <span class="flex items-center gap-1.5 font-semibold">
+                  <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-gray-500"></i>
+                  ${note ? "Anotação registrada" : "Adicionar nota / dor no joelho (0-10)"}
+                </span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+              </summary>
+              <div class="mt-2">
+                <input
+                  type="text"
+                  value="${note.replace(/"/g, "&quot;")}"
+                  onchange="saveDayNote('${item.data}', this.value)"
+                  placeholder="Ex: Pace médio 6:10/km, joelho 1/10, ótima energia..."
+                  class="w-full bg-[#090D16] border border-[#1F2937] focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-gray-200 placeholder-gray-600 focus:outline-none"
+                />
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    function setFilter(key, val) {
+      state[key] = val;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function resetFilters() {
+      state.filterBloco = "Todos";
+      state.filterSemana = "Todas";
+      state.filterStatus = "Todos";
+      saveState();
+      renderCurrentTab();
+    }
+
+    function toggleDayDone(dateStr) {
+      state.completedDays[dateStr] = !state.completedDays[dateStr];
+      if (!state.completedDays[dateStr]) {
+        delete state.completedDays[dateStr];
+        showToast("Treino desmarcado.");
+      } else {
+        showToast("Treino concluído! Parabéns!");
+      }
+      saveState();
+      renderCurrentTab();
+    }
+
+    function saveDayNote(dateStr, text) {
+      if (text.trim()) {
+        state.dayNotes[dateStr] = text.trim();
+        showToast("Anotação salva!");
+      } else {
+        delete state.dayNotes[dateStr];
+      }
+      saveState();
+    }
+
+    function scrollToTodayCard() {
+      state.filterBloco = "Todos";
+      state.filterSemana = "Todas";
+      state.filterStatus = "Todos";
+      saveState();
+      renderCurrentTab();
+      const refToday = getReferenceTodayISO();
+      setTimeout(() => {
+        const el = document.getElementById(`day-card-${refToday}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("ring-2", "ring-emerald-400");
+          setTimeout(() => el.classList.remove("ring-2", "ring-emerald-400"), 1800);
+        }
+      }, 100);
+    }
+
+    function openWorkoutFromPlan(code, extraModifier) {
+      state.activeWorkoutTab = code;
+      state.workoutModifierNote = extraModifier || "";
+      switchTab("treinos");
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: TREINOS & VÍDEOS ("Musculação & Educativos")
+    // -------------------------------------------------------------------------
+    function renderTreinosTab() {
+      const tabs = [
+        { code: "A1", label: "A1 • Peito/Ombro/Tríc" },
+        { code: "A2", label: "A2 • Peito/Ombro (Vol)" },
+        { code: "B1", label: "B1 • Costas/Bíceps" },
+        { code: "B2", label: "B2 • Costas/Bíc (Vol)" },
+        { code: "C1", label: "C1 • Pernas (Joelho)" },
+        { code: "C2", label: "C2 • Prevenção 30m" },
+        { code: "CORRIDA", label: "Educativos Corrida" }
+      ];
+
+      const isCorrida = state.activeWorkoutTab === "CORRIDA";
+      const exercises = isCorrida
+        ? CORRIDA_EDUCATIVOS
+        : MUSCULACAO_EXERCICIOS.filter(e => e.treino === state.activeWorkoutTab);
+
+      const workoutTitle = exercises.length > 0 ? exercises[0].foco : "";
+
+      return `
+        <div class="tab-fade space-y-4">
+          <!-- Workout Selector Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${tabs.map(t => {
+              const active = state.activeWorkoutTab === t.code;
+              return `<button onclick="selectWorkoutTab('${t.code}')" class="whitespace-nowrap px-3.5 py-2 rounded-2xl text-xs font-extrabold border transition active:scale-95 ${
+                active
+                  ? (t.code === "CORRIDA" ? "bg-emerald-500 text-gray-950 border-emerald-400" : "bg-amber-500 text-gray-950 border-amber-400 shadow-lg shadow-amber-500/20")
+                  : "bg-[#111827] text-gray-300 border-[#1F2937] hover:border-gray-600"
+              }">${t.label}</button>`;
+            }).join("")}
+          </div>
+
+          <!-- Active Workout Banner -->
+          <div class="rounded-3xl bg-gradient-to-r from-[#111827] to-[#171E31] border border-[#1F2937] p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest ${isCorrida ? "text-emerald-400" : "text-amber-400"}">
+                  ${isCorrida ? "Técnica & Aquecimento" : `Ficha ${state.activeWorkoutTab}`}
+                </span>
+                <h2 class="text-base font-black text-white mt-0.5">${workoutTitle}</h2>
+              </div>
+              <button onclick="resetWorkoutSets('${state.activeWorkoutTab}')" class="px-2.5 py-1.5 rounded-xl bg-gray-800/90 hover:bg-gray-700 text-[11px] font-bold text-gray-300 transition">
+                Zerar Séries
+              </button>
+            </div>
+
+            ${state.workoutModifierNote && !isCorrida ? `
+              <div class="mt-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-amber-300">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5 inline mr-1"></i>
+                  Ajuste do dia: ${state.workoutModifierNote}
+                </p>
+                <button onclick="clearWorkoutModifier()" class="text-[10px] text-amber-200 underline">Limpar</button>
+              </div>
+            ` : ""}
+
+            ${state.activeWorkoutTab === "C1" || state.activeWorkoutTab === "C2" ? `
+              <div class="mt-3 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-[11px] text-cyan-300 leading-relaxed">
+                <strong>Protocolo Joelho:</strong> Dor até 3/10 que não piora depois é aceitável. Nunca trave o joelho no topo e mantenha alinhamento com o 2º dedo do pé.
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Exercise Cards -->
+          <div class="space-y-3">
+            ${exercises.map((ex, idx) => renderExerciseCard(ex, idx)).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExerciseCard(ex, idx) {
+      const weightVal = state.exerciseWeights[ex.id] || "";
+      // Infer number of sets from seriesReps (default 3 or 4)
+      const setMatch = ex.seriesReps.match(/^(\d+)/);
+      const numSets = setMatch && !ex.seriesReps.includes("min") ? Math.min(5, Math.max(2, parseInt(setMatch[1], 10))) : 3;
+      const savedSets = state.exerciseCompletedSets[ex.id] || Array(numSets).fill(false);
+      const allSetsDone = savedSets.slice(0, numSets).every(Boolean);
+
+      return `
+        <div class="rounded-3xl bg-[#111827] border transition p-4 space-y-3 ${allSetsDone ? "border-emerald-500/40 bg-[#0D1715]" : "border-[#1F2937]"}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-gray-800 text-gray-300 text-[11px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-xs font-extrabold border border-amber-500/30">${ex.seriesReps}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-white leading-snug pt-0.5">${ex.exercicio}</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">${ex.obs}</p>
+            </div>
+          </div>
+
+          <!-- Video Demonstration CTA -->
+          <button onclick="openExerciseVideoModal('${ex.id}')" class="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#192236] to-[#141C2E] hover:from-[#1F2B44] hover:to-[#19233A] border border-cyan-500/30 flex items-center justify-between transition active:scale-[0.98] group">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center group-hover:scale-105 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              </span>
+              <span class="text-xs font-extrabold text-cyan-300">Ver Execução & Vídeo Explicativo</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-cyan-400"></i>
+          </button>
+
+          <!-- Interactive Set Checkboxes & Load Tracker -->
+          <div class="pt-2 border-t border-gray-800/80 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-gray-400 font-semibold mr-1">Séries:</span>
+              ${Array.from({ length: numSets }).map((_, sIdx) => {
+                const checked = !!savedSets[sIdx];
+                return `
+                  <button onclick="toggleExerciseSet('${ex.id}', ${sIdx}, ${numSets})" class="w-8 h-8 rounded-xl text-xs font-black transition active:scale-90 flex items-center justify-center ${
+                    checked
+                      ? "bg-emerald-500 text-gray-950 shadow shadow-emerald-500/30"
+                      : "bg-[#090D16] text-gray-400 border border-[#1F2937] hover:border-gray-600"
+                  }">
+                    ${checked ? "✓" : sIdx + 1}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Load / Weight Input -->
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="weight" class="w-3.5 h-3.5 text-gray-500"></i>
+              <input
+                type="text"
+                value="${weightVal.replace(/"/g, "&quot;")}"
+                onchange="saveExerciseWeight('${ex.id}', this.value)"
+                placeholder="Carga (kg)"
+                class="w-24 bg-[#090D16] border border-[#1F2937] focus:border-amber-500 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 placeholder-gray-600 text-center focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectWorkoutTab(code) {
+      state.activeWorkoutTab = code;
+      state.workoutModifierNote = "";
+      saveState();
+      renderCurrentTab();
+    }
+
+    function clearWorkoutModifier() {
+      state.workoutModifierNote = "";
+      saveState();
+      renderCurrentTab();
+    }
+
+    function toggleExerciseSet(exId, setIdx, totalSets) {
+      if (!state.exerciseCompletedSets[exId]) {
+        state.exerciseCompletedSets[exId] = Array(totalSets).fill(false);
+      }
+      state.exerciseCompletedSets[exId][setIdx] = !state.exerciseCompletedSets[exId][setIdx];
+      saveState();
+      renderCurrentTab();
+    }
+
+    function saveExerciseWeight(exId, val) {
+      state.exerciseWeights[exId] = val.trim();
+      saveState();
+      showToast("Carga salva!");
+    }
+
+    function resetWorkoutSets(workoutCode) {
+      const list = workoutCode === "CORRIDA"
+        ? CORRIDA_EDUCATIVOS
+        : MUSCULACAO_EXERCICIOS.filter(e => e.treino === workoutCode);
+      list.forEach(e => {
+        delete state.exerciseCompletedSets[e.id];
+      });
+      saveState();
+      renderCurrentTab();
+      showToast(`Séries de ${workoutCode} zeradas.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // EXERCISE VIDEO MODAL LOGIC
+    // -------------------------------------------------------------------------
+    let currentModalExercise = null;
+
+    function openExerciseVideoModal(exId) {
+      const allEx = [...MUSCULACAO_EXERCICIOS, ...CORRIDA_EDUCATIVOS];
+      const ex = allEx.find(e => e.id === exId);
+      if (!ex) return;
+      currentModalExercise = ex;
+
+      const meta = getExerciseMetadata(ex);
+      const cleanName = ex.exercicio.replace(/\(.*?\)/g, "").trim();
+      const query = encodeURIComponent(`como fazer ${cleanName} execucao correta academia`);
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${query}`;
+      const ytEmbedUrl = `https://www.youtube.com/embed?listType=search&list=${query}`;
+
+      document.getElementById("modalWorkoutBadge").textContent = ex.treino;
+      document.getElementById("modalExTitle").textContent = ex.exercicio;
+      document.getElementById("modalMuscleFocus").textContent = ex.foco;
+      document.getElementById("modalSeriesTag").textContent = ex.seriesReps;
+      document.getElementById("modalCoachObs").textContent = `Planilha: ${ex.obs}`;
+      document.getElementById("svgAnimationBox").innerHTML = buildBiomechanicalSVG(meta.category);
+
+      document.getElementById("ytIframe").src = ytEmbedUrl;
+      document.getElementById("ytDirectLink").href = ytSearchUrl;
+      document.getElementById("ytBannerBtn").href = ytSearchUrl;
+      document.getElementById("ytSearchQueryText").textContent = `Como fazer ${cleanName} — execução correta`;
+
+      document.getElementById("modalCuesList").innerHTML = meta.cues.map(c => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+          <span>${c}</span>
+        </li>
+      `).join("");
+
+      setVideoModalMode("anim");
+      document.getElementById("videoModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function setVideoModalMode(mode) {
+      const btnAnim = document.getElementById("btnModeAnim");
+      const btnYt = document.getElementById("btnModeYt");
+      const animBox = document.getElementById("animStageContainer");
+      const ytBox = document.getElementById("ytStageContainer");
+
+      if (mode === "anim") {
+        btnAnim.className = "py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition";
+        btnYt.className = "py-2 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center justify-center gap-1.5";
+        animBox.classList.remove("hidden");
+        ytBox.classList.add("hidden");
+      } else {
+        btnYt.className = "py-2 px-3 rounded-lg text-xs font-bold bg-rose-600 text-white transition flex items-center justify-center gap-1.5";
+        btnAnim.className = "py-2 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition";
+        ytBox.classList.remove("hidden");
+        animBox.classList.add("hidden");
+      }
+    }
+
+    function closeVideoModal() {
+      document.getElementById("videoModal").classList.add("hidden");
+      document.getElementById("ytIframe").src = "";
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3: RITMOS & REGRAS ("Zonas & Protocolo")
+    // -------------------------------------------------------------------------
+    function renderRitmosTab() {
+      const activeZone = getActivePaceObj();
+
+      return `
+        <div class="tab-fade space-y-5">
+          <!-- Interactive Pace Selector Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-[#111827] to-[#121D33] border border-cyan-500/30 p-4 space-y-4 shadow-xl">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-cyan-400">Calibragem de Ritmos</span>
+              <h2 class="text-base font-black text-white mt-0.5">Seu Melhor Teste de 5 km</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Selecione seu tempo atual de 5 km (atualize após os testes de S4 e S8) para calcular todos os ritmos do plano:</p>
+            </div>
+
+            <!-- 6 Benchmark Buttons -->
+            <div class="grid grid-cols-3 gap-2">
+              ${ZONAS_RITMO.map(z => {
+                const isSelected = state.selected5kZone === z.id;
+                return `
+                  <button onclick="select5kZone('${z.id}')" class="p-2.5 rounded-2xl border text-center transition active:scale-95 ${
+                    isSelected
+                      ? "bg-cyan-500 text-gray-950 border-cyan-300 font-black shadow-lg shadow-cyan-500/20"
+                      : "bg-[#090D16] text-gray-300 border-[#1F2937] hover:border-cyan-500/40 font-bold"
+                  }">
+                    <p class="text-sm">${z.id}</p>
+                    <p class="text-[10px] ${isSelected ? "text-gray-900 font-bold" : "text-gray-500"}">${z.teste5k.split(" ")[1]}</p>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Active Zones Breakdown -->
+            <div class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between text-xs border-b border-gray-800 pb-2">
+                <span class="text-gray-400 font-medium">Leve / Longão</span>
+                <span class="font-extrabold text-emerald-400">${activeZone.leve}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs border-b border-gray-800 pb-2">
+                <span class="text-gray-400 font-medium">Ritmo Limiar</span>
+                <span class="font-extrabold text-cyan-400">${activeZone.limiar}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs border-b border-gray-800 pb-2">
+                <span class="text-gray-400 font-medium">Intervalado (800m–2km)</span>
+                <span class="font-extrabold text-amber-400">${activeZone.intervalado}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs border-b border-gray-800 pb-2">
+                <span class="text-gray-400 font-medium">Tiros Curtos (400m)</span>
+                <span class="font-extrabold text-rose-400">${activeZone.curtos}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <span class="text-gray-400 font-medium">10 km Equivalente</span>
+                <span class="font-black text-white">${activeZone.eq10k}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Pace Reference Table -->
+          <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Tabela Completa de Zonas</h3>
+            <div class="overflow-x-auto no-scrollbar">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="border-b border-gray-800 text-gray-400">
+                    <th class="py-2 pr-2 font-bold">Teste 5K</th>
+                    <th class="py-2 px-2 font-bold">Leve</th>
+                    <th class="py-2 px-2 font-bold">Limiar</th>
+                    <th class="py-2 px-2 font-bold">Interv.</th>
+                    <th class="py-2 pl-2 font-bold">10K Eq.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800/60">
+                  ${ZONAS_RITMO.map(z => {
+                    const active = state.selected5kZone === z.id;
+                    return `
+                      <tr class="${active ? "bg-cyan-500/15 text-cyan-200 font-bold" : "text-gray-300"}">
+                        <td class="py-2 pr-2 whitespace-nowrap font-extrabold">${z.id}</td>
+                        <td class="py-2 px-2 whitespace-nowrap">${z.leve}</td>
+                        <td class="py-2 px-2 whitespace-nowrap">${z.limiar}</td>
+                        <td class="py-2 px-2 whitespace-nowrap">${z.intervalado}</td>
+                        <td class="py-2 pl-2 whitespace-nowrap">${z.eq10k}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 12 Protocol Rules -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400 px-1">Regras & Protocolo do Treinamento</h3>
+            ${REGRAS_PROTOCOLO.map(r => `
+              <div class="rounded-2xl bg-[#111827] border border-[#1F2937] p-3.5 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-${r.color}-500/15 text-${r.color}-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="${r.icon}" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold text-white">${r.tema}</h4>
+                  <p class="text-xs text-gray-400 leading-relaxed mt-1">${r.regra}</p>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function select5kZone(zoneId) {
+      state.selected5kZone = zoneId;
+      saveState();
+      renderCurrentTab();
+      showToast(`Ritmos calibrados para 5K em ${zoneId}!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4: PROGRESSO & ESTATÍSTICAS
+    // -------------------------------------------------------------------------
+    function renderProgressoTab() {
+      const stats = computeStats();
+      const blocosOrder = ["Entrada", "1 – Base", "2 – Desenvolvimento", "3 – Específico 10 km", "4 – Pico e prova", "5 – Ponte 31 km"];
+
+      const blocoStats = blocosOrder.map(b => {
+        const items = PLANO_DIARIO.filter(d => d.bloco === b);
+        const totalKm = items.reduce((s, d) => s + d.km, 0);
+        const doneItems = items.filter(d => state.completedDays[d.data]);
+        const doneKm = doneItems.reduce((s, d) => s + d.km, 0);
+        const pct = totalKm > 0 ? Math.round((doneKm / totalKm) * 100) : 0;
+        return { bloco: b, totalDays: items.length, doneDays: doneItems.length, totalKm, doneKm, pct };
+      });
+
+      // Weekly KM progression chart data
+      const weeksList = ["Entrada", ...Array.from({ length: 22 }, (_, i) => `S${i + 1}`)];
+      const weeklyData = weeksList.map(w => {
+        const items = PLANO_DIARIO.filter(d => d.semana === w);
+        const plannedKm = items.reduce((s, d) => s + d.km, 0);
+        const completedKm = items.filter(d => state.completedDays[d.data]).reduce((s, d) => s + d.km, 0);
+        return { semana: w, plannedKm, completedKm };
+      });
+      const maxWeekKm = Math.max(...weeklyData.map(w => w.plannedKm), 45);
+
+      return `
+        <div class="tab-fade space-y-4">
+          <!-- Overall Completion Card -->
+          <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">Evolução Geral</span>
+                <h2 class="text-lg font-black text-white">Rumo aos 31 km</h2>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-black text-emerald-400">${stats.pctKm}%</span>
+                <p class="text-[10px] text-gray-400">do volume concluído</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5">
+                <p class="text-[11px] text-gray-400">Distância Acumulada</p>
+                <p class="text-xl font-black text-white mt-1">${stats.doneKm.toFixed(1)} <span class="text-xs text-gray-500 font-semibold">/ ${stats.totalKm} km</span></p>
+              </div>
+              <div class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5">
+                <p class="text-[11px] text-gray-400">Dias Concluídos</p>
+                <p class="text-xl font-black text-white mt-1">${stats.doneDays} <span class="text-xs text-gray-500 font-semibold">/ ${stats.totalDays} dias</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Volume Progression Chart -->
+          <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Volume Semanal (km)</h3>
+              <div class="flex items-center gap-3 text-[10px]">
+                <span class="flex items-center gap-1 text-gray-400"><span class="w-2 h-2 rounded-full bg-gray-700"></span> Planejado</span>
+                <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Feito</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto no-scrollbar pt-2">
+              <div class="flex items-end gap-2 h-36 min-w-[540px] px-1">
+                ${weeklyData.map(w => {
+                  const hPlanned = Math.round((w.plannedKm / maxWeekKm) * 100);
+                  const hDone = Math.round((w.completedKm / maxWeekKm) * 100);
+                  return `
+                    <div class="flex-1 flex flex-col items-center gap-1.5">
+                      <span class="text-[9px] font-bold text-gray-400">${w.plannedKm.toFixed(0)}</span>
+                      <div class="w-full h-24 bg-[#090D16] rounded-lg relative flex items-end overflow-hidden border border-gray-800/80">
+                        <div class="w-full bg-gray-700/60 rounded-t transition-all" style="height: ${hPlanned}%"></div>
+                        <div class="w-full bg-emerald-500 rounded-t absolute bottom-0 left-0 transition-all" style="height: ${hDone}%"></div>
+                      </div>
+                      <span class="text-[9px] font-extrabold ${w.semana === "S16" || w.semana === "S22" ? "text-amber-400" : "text-gray-400"}">${w.semana === "Entrada" ? "Ent" : w.semana}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown by Training Block -->
+          <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Progresso por Bloco</h3>
+            <div class="space-y-3">
+              ${blocoStats.map(b => `
+                <div class="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-white">${b.bloco}</span>
+                    <span class="text-gray-400 font-semibold">${b.doneKm.toFixed(1)} / ${b.totalKm.toFixed(1)} km (${b.pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style="width: ${b.pct}%"></div>
+                  </div>
+                  <p class="text-[10px] text-gray-500">${b.doneDays} de ${b.totalDays} dias marcados como feitos</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Backup & Sync Section -->
+          <div class="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Backup dos Seus Dados</h3>
+            <p class="text-xs text-gray-400">Seus treinos marcados, cargas e anotações ficam salvos automaticamente no navegador do seu celular. Exporte um backup quando quiser:</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar Backup
+              </button>
+              <label class="py-2.5 px-3 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                Importar Backup
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-ponte-31k-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON baixado!");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === "object") {
+            state = { ...state, ...imported };
+            saveState();
+            renderCurrentTab();
+            showToast("Backup restaurado com sucesso!");
+          }
+        } catch (err) {
+          showToast("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. INITIALIZE APPLICATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      switchTab(state.activeTab || "plano");
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Modo Offline ativo!'))
+          .catch((err) => console.error('Erro no Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>
